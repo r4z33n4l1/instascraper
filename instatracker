@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""
+InstaTracker - Instagram Follower/Following Snapshot Tool
+
+Usage:
+    ./instatracker login      # Login to Instagram
+    ./instatracker snapshot   # Take a snapshot
+    ./instatracker history    # View change history
+    ./instatracker --help     # Show all commands
+"""
+
+import sys
+import os
+
+# Add the directory containing this script to the path
+script_dir = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, script_dir)
+
+from snapshot_tool.cli import main
+
+if __name__ == "__main__":
+    main()
