@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaTracker - History</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #fafafa;
+      color: #262626;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header h1 {
+      color: white;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card h3 {
+      font-size: 12px;
+      color: #8e8e8e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 32px;
+      font-weight: 600;
+    }
+
+    .stat-card .value.positive {
+      color: #2e7d32;
+    }
+
+    .stat-card .value.negative {
+      color: #c62828;
+    }
+
+    .stat-card .sub {
+      font-size: 13px;
+      color: #8e8e8e;
+      margin-top: 4px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border: 1px solid #dbdbdb;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: #a8a8a8;
+    }
+
+    .filter-select {
+      padding: 12px 16px;
+      border: 1px solid #dbdbdb;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #262626;
+      border: 1px solid #dbdbdb;
+    }
+
+    .btn-secondary:hover {
+      background: #fafafa;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 16px;
+      background: none;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: #8e8e8e;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      color: #262626;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(45deg, #f09433, #e1306c, #bc1888);
+    }
+
+    .tab-btn:hover {
+      background: #fafafa;
+    }
+
+    /* Content Sections */
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Changes List */
+    .changes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .change-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .change-item:hover {
+      background: #fafafa;
+    }
+
+    .change-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 16px;
+      background: #efefef;
+    }
+
+    .change-info {
+      flex: 1;
+    }
+
+    .change-username {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .change-username a {
+      color: #262626;
+      text-decoration: none;
+    }
+
+    .change-username a:hover {
+      text-decoration: underline;
+    }
+
+    .change-name {
+      font-size: 13px;
+      color: #8e8e8e;
+    }
+
+    .change-time {
+      font-size: 13px;
+      color: #8e8e8e;
+      margin-right: 16px;
+      min-width: 100px;
+    }
+
+    .change-type {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .change-type.gained {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .change-type.lost {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    /* Snapshots Timeline */
+    .snapshots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .snapshot-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #fafafa;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .snapshot-item:hover {
+      background: #f0f0f0;
+    }
+
+    .snapshot-date {
+      min-width: 180px;
+      font-weight: 600;
+    }
+
+    .snapshot-stats {
+      display: flex;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .snapshot-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .snapshot-stat-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .snapshot-stat-label {
+      font-size: 12px;
+      color: #8e8e8e;
+    }
+
+    .snapshot-change {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+
+    .snapshot-change.positive {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .snapshot-change.negative {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: #8e8e8e;
+    }
+
+    .empty-state svg {
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      color: #262626;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .pagination button {
+      padding: 8px 16px;
+      border: 1px solid #dbdbdb;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: #fafafa;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination span {
+      padding: 8px 16px;
+      font-size: 14px;
+      color: #8e8e8e;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+
+      .change-item {
+        flex-wrap: wrap;
+      }
+
+      .change-time {
+        width: 100%;
+        margin: 8px 0 0 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>InstaTracker History</h1>
+  </header>
+
+  <div class="container">
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Snapshots</h3>
+        <div id="total-snapshots" class="value">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Net Follower Change</h3>
+        <div id="net-followers" class="value">0</div>
+        <div id="net-followers-detail" class="sub"></div>
+      </div>
+      <div class="stat-card">
+        <h3>Followers Gained</h3>
+        <div id="followers-gained" class="value positive">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Followers Lost</h3>
+        <div id="followers-lost" class="value negative">0</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <input type="text" id="search" class="search-box" placeholder="Search by username...">
+      <select id="filter-type" class="filter-select">
+        <option value="all">All Changes</option>
+        <option value="gained">Gained Only</option>
+        <option value="lost">Lost Only</option>
+      </select>
+      <select id="filter-category" class="filter-select">
+        <option value="all">All Categories</option>
+        <option value="followers">Followers</option>
+        <option value="following">Following</option>
+      </select>
+      <button id="export-btn" class="btn btn-secondary">Export CSV</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="changes">Changes</button>
+      <button class="tab-btn" data-tab="snapshots">Snapshots</button>
+    </div>
+
+    <!-- Changes Section -->
+    <div id="changes-section" class="section">
+      <div class="section-header">
+        <h2>Change History</h2>
+        <span id="changes-count" class="text-muted">0 changes</span>
+      </div>
+      <div id="changes-list" class="changes-list">
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <h3>No Changes Yet</h3>
+          <p>Take your first snapshot to start tracking changes.</p>
+        </div>
+      </div>
+      <div id="changes-pagination" class="pagination hidden">
+        <button id="prev-page">Previous</button>
+        <span id="page-info">Page 1 of 1</span>
+        <button id="next-page">Next</button>
+      </div>
+    </div>
+
+    <!-- Snapshots Section -->
+    <div id="snapshots-section" class="section hidden">
+      <div class="section-header">
+        <h2>Snapshot Timeline</h2>
+        <span id="snapshots-count" class="text-muted">0 snapshots</span>
+      </div>
+      <div id="snapshots-list" class="snapshots-list">
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <h3>No Snapshots Yet</h3>
+          <p>Open the extension popup and take your first snapshot.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="history.js"></script>
+</body>
+</html>
